@@ -1,7 +1,7 @@
 :root{
   --bg:#0b0d14; --panel:#13161f; --panel-2:#181c28;
   --line:#222838; --line-bright:#303850;
-  --ink:#eef2f8; --ink-dim:#9aa6ba; --ink-faint:#5a6680;
+  --ink:#eef2f8; --ink-dim:#9aa6ba; --ink-faint:#8795ad;
   --g1:#14b8a6; --g2:#3b82f6; --g3:#8b5cf6;
   --acc:#06b6d4; --acc-soft:#67e8f9;
   --mono:'SFMono-Regular',ui-monospace,'JetBrains Mono','Cascadia Code',Menlo,Consolas,monospace;

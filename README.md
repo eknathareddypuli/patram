@@ -88,6 +88,17 @@ Camera (`getUserMedia`, needs HTTPS) or photo import; auto edge detection, dragg
 ### Password protect / unlock
 Uses QPDF compiled to WebAssembly. Unlock needs the password you supply — there is no cracking. A forgotten password cannot be recovered.
 
+### v2 additions (Dec 2026)
+- **Guided mode** — pick a goal (email-size, share safely, searchable scan, portal upload, combine + number, lock, read on phone); Patram chains the steps.
+- **Form & exam sizes** — photo / signature / ID / passport 35×45 mm / PDF ≤100 KB–1 MB. Presets are *typical* values, labelled as such; always check the official notification.
+- **Smart split** (bookmarks, blank pages, QR separator sheets, size, every N), **Auto-rename**, **Extract data** (invoice/statement fields, GSTIN checksum, tables → CSV; best-effort), **Find duplicates**, **Print layout** (N-up, booklet, poster, trim), **Reader** (dark mode, text-to-speech, reflow).
+- **Check & clean** — before-you-share scan and clean, accessibility check (sets language/title only; tags and alt text must come from the authoring tool), integrity report with SHA-256.
+- **UX** — light/dark theme, tool search, `#/tool` deep links, “I want to…” chips, smart drop, Ctrl/⌘-K palette, `g`+letter chords, `?` help, file cards with thumbnails, progress with ETA, before/after size, “Send to” chaining, recent-results tray, post-run safety checks.
+- **PWA** — installable, works offline (`sw.js`: shell network-first, `vendor/` cache-first), share-target and file-handler support.
+- **Trust** — strict CSP (no third-party scripts; only the visitor-counter hosts allowed in `connect-src`), “How to verify” box, `licenses.html` with full texts of every bundled library, offline `help.html`.
+- **i18n** — new strings live in `js/i18n/x-<lang>.js` (12 languages, machine-drafted: have native speakers review).
+- Daily “+N today” badge uses a second counter key (`d-YYYY-MM-DD`, UTC) and stays hidden if the counter service is unreachable.
+
 ### Languages
 English, हिन्दी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ଓଡ଼ିଆ, ਪੰਜਾਬੀ, Español, Русский — picker in the top bar (saved in the browser; defaults to the browser language). Strings are in `js/i18n/<code>.js` (id → text, English in `en.js`); `js/i18n.js` translates the page, tool cards, tool controls, status messages and the responsible-use cautions. Anything without a translation stays in English. To add a language: copy `en.js`, translate the values, add the code to `LANGS` in `js/i18n.js`. Translations were machine-drafted — have a native speaker review them, the usage cautions especially.
 

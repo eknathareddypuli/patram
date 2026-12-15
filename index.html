@@ -2,25 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data: https://abacus.jasoncameron.dev https://countapi.mileshilliard.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Patram — Offline PDF Toolkit</title>
 <meta name="description" content="Patram — free offline PDF toolkit. Compress to 100 KB / 200 KB / 300 KB / 1 MB, OCR in Hindi, Telugu, Tamil & more, compare PDFs, mass batch. No uploads, runs entirely in your browser.">
-<link rel="stylesheet" href="css/styles.css?v=20261020c">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://patram.eknathalabs.com/">
+<meta property="og:type" content="website"><meta property="og:title" content="Patram — Offline PDF Toolkit">
+<meta property="og:description" content="Free PDF tools that run entirely in your browser. No uploads. 12 languages.">
+<meta property="og:image" content="https://patram.eknathalabs.com/assets/og.png"><meta property="og:url" content="https://patram.eknathalabs.com/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://patram.eknathalabs.com/assets/og.png">
+<script src="js/theme.js?v=20261214a"></script>
+<link rel="stylesheet" href="css/styles.css?v=20261214a">
+<link rel="stylesheet" href="css/ux.css?v=20261214a">
 </head>
 <body>
+<a class="skip" href="#grid" data-i18n="skip">Skip to tools</a>
 <div class="gradient-bg"></div>
 <div class="noise"></div>
 
 <header>
   <div class="topbar">
-    <div class="brand"><span class="mk">▤</span>Pat<span class="lab">ram</span></div>
+    <a class="brand" href="./" aria-label="Patram"><img class="logo" src="assets/logo.svg" width="30" height="30" alt=""><span class="wm"><b>Patram</b><i lang="te" translate="no">పత్రం</i></span></a>
     <div class="nav-tag">
       <span class="pill" data-i18n="pill_off"><b>100%</b> offline</span>
       <span class="pill">no uploads</span>
+      <button class="tbtn" id="themeBtn" type="button" aria-label="Theme">☀</button>
+      <button class="tbtn" id="installBtn" type="button" hidden data-i18n="install">Install</button>
       <span class="vchip" id="vchip">
         <span class="vlive"><span class="vdot"></span>Live</span>
         <span class="vbig loading" id="totalCount">&mdash;</span>
-        <span class="vtoday" id="todayBadge">today</span>
+        <span class="vtoday" id="todayBadge" hidden>today</span>
       </span>
     </div>
   </div>
@@ -59,7 +74,7 @@
 <footer>
   <div class="wrap">
     <span data-i18n="foot_part">Part of the <b>EknathaLabs</b> ecosystem &middot; offline-first tools &middot;</span> <a href="https://eknathalabs.com">eknathalabs.com</a>
-    <div class="legal"><span>Use Patram only on files you own or are authorised to handle. You are responsible for how you use it</span> &middot; <a href="responsible-use.html">Responsible-use policy</a> &middot; <span>provided &ldquo;as is&rdquo;, no warranty.</span></div>
+    <div class="legal"><span>Use Patram only on files you own or are authorised to handle. You are responsible for how you use it</span> &middot; <a href="responsible-use.html">Responsible-use policy</a> &middot; <a href="help.html" data-i18n="help_link">Help &amp; FAQ</a> &middot; <a href="licenses.html" data-i18n="lic_link">Open-source licences</a> &middot; <span>provided &ldquo;as is&rdquo;, no warranty.</span></div>
     <div class="sib"><span>sibling project &mdash;</span> <a href="https://bimba.eknathalabs.com">Bimba</a><span>, the image toolkit</span></div>
   </div>
 </footer>
@@ -76,57 +91,78 @@
 </div>
 
 <!-- PDF engines (vendored → the whole site works with no network once loaded) -->
-<script src="vendor/pdf-lib.min.js?v=20261020c"></script>
-<script src="vendor/pdf.min.js?v=20261020c"></script>
-<script src="vendor/fflate.js?v=20261020c"></script>
+<script src="vendor/pdf-lib.min.js?v=20261214a"></script>
+<script src="vendor/pdf.min.js?v=20261214a"></script>
+<script src="vendor/fflate.js?v=20261214a"></script>
 
 <!-- core -->
-<script src="js/i18n.js?v=20261020c"></script>
-<script src="js/helpers.js?v=20261020c"></script>
-<script src="js/mark/mark.js?v=20261020c"></script>
-<script src="js/ops.js?v=20261020c"></script>
-<script src="js/registry.js?v=20261020c"></script>
+<script src="js/i18n.js?v=20261214a"></script>
+<script src="js/helpers.js?v=20261214a"></script>
+<script src="js/mark/mark.js?v=20261214a"></script>
+<script src="js/ops.js?v=20261214a"></script>
+<script src="js/registry.js?v=20261214a"></script>
 
 <!-- engines: Mass Batch · target-size compression · OCR (tesseract + fontkit load lazily) · compare -->
-<script src="js/batch/engine.js?v=20261020c"></script>
-<script src="js/batch/sink.js?v=20261020c"></script>
-<script src="js/compress/engine.js?v=20261020c"></script>
-<script src="js/ocr/engine.js?v=20261020c"></script>
-<script src="js/ocr/searchable.js?v=20261020c"></script>
-<script src="js/compare/diff.js?v=20261020c"></script>
-<script src="js/repair/engine.js?v=20261020c"></script>
-<script src="js/books/engine.js?v=20261020c"></script>
-<script src="js/secure/engine.js?v=20261020c"></script>
-<script src="js/scan/engine.js?v=20261020c"></script>
-<script src="js/convert/layout.js?v=20261020c"></script>
-<script src="js/convert/ooxml.js?v=20261020c"></script>
-<script src="js/convert/engine.js?v=20261020c"></script>
+<script src="js/batch/engine.js?v=20261214a"></script>
+<script src="js/batch/sink.js?v=20261214a"></script>
+<script src="js/compress/engine.js?v=20261214a"></script>
+<script src="js/ocr/engine.js?v=20261214a"></script>
+<script src="js/ocr/searchable.js?v=20261214a"></script>
+<script src="js/compare/diff.js?v=20261214a"></script>
+<script src="js/repair/engine.js?v=20261214a"></script>
+<script src="js/books/engine.js?v=20261214a"></script>
+<script src="js/secure/engine.js?v=20261214a"></script>
+<script src="js/scan/engine.js?v=20261214a"></script>
+<script src="js/convert/layout.js?v=20261214a"></script>
+<script src="js/convert/ooxml.js?v=20261214a"></script>
+<script src="js/convert/engine.js?v=20261214a"></script>
+
+<!-- new engines -->
+<script src="js/engines/forms.js?v=20261214a"></script>
+<script src="js/engines/inspect.js?v=20261214a"></script>
+<script src="js/engines/smartsplit.js?v=20261214a"></script>
+<script src="js/engines/textdata.js?v=20261214a"></script>
+<script src="js/engines/dupes.js?v=20261214a"></script>
+<script src="js/engines/printlayout.js?v=20261214a"></script>
+<script src="vendor/jsqr/jsQR.js?v=20261214a"></script>
+<script src="js/ux/core.js?v=20261214a"></script>
 
 <!-- tools (each self-registers into PaperLab.tools) -->
-<script src="js/tools/merge.js?v=20261020c"></script>
-<script src="js/tools/split.js?v=20261020c"></script>
-<script src="js/tools/organize.js?v=20261020c"></script>
-<script src="js/tools/rotate.js?v=20261020c"></script>
-<script src="js/tools/img2pdf.js?v=20261020c"></script>
-<script src="js/tools/pdf2img.js?v=20261020c"></script>
-<script src="js/tools/compress.js?v=20261020c"></script>
-<script src="js/tools/watermark.js?v=20261020c"></script>
-<script src="js/tools/numbers.js?v=20261020c"></script>
-<script src="js/tools/extract.js?v=20261020c"></script>
-<script src="js/tools/meta.js?v=20261020c"></script>
-<script src="js/tools/searchable.js?v=20261020c"></script>
-<script src="js/tools/batch.js?v=20261020c"></script>
-<script src="js/tools/compare.js?v=20261020c"></script>
-<script src="js/tools/repair.js?v=20261020c"></script>
-<script src="js/tools/books.js?v=20261020c"></script>
-<script src="js/tools/secure.js?v=20261020c"></script>
-<script src="js/tools/scan.js?v=20261020c"></script>
-<script src="js/tools/office.js?v=20261020c"></script>
+<script src="js/tools/merge.js?v=20261214a"></script>
+<script src="js/tools/split.js?v=20261214a"></script>
+<script src="js/tools/organize.js?v=20261214a"></script>
+<script src="js/tools/rotate.js?v=20261214a"></script>
+<script src="js/tools/img2pdf.js?v=20261214a"></script>
+<script src="js/tools/pdf2img.js?v=20261214a"></script>
+<script src="js/tools/compress.js?v=20261214a"></script>
+<script src="js/tools/watermark.js?v=20261214a"></script>
+<script src="js/tools/numbers.js?v=20261214a"></script>
+<script src="js/tools/extract.js?v=20261214a"></script>
+<script src="js/tools/meta.js?v=20261214a"></script>
+<script src="js/tools/searchable.js?v=20261214a"></script>
+<script src="js/tools/batch.js?v=20261214a"></script>
+<script src="js/tools/compare.js?v=20261214a"></script>
+<script src="js/tools/repair.js?v=20261214a"></script>
+<script src="js/tools/books.js?v=20261214a"></script>
+<script src="js/tools/secure.js?v=20261214a"></script>
+<script src="js/tools/scan.js?v=20261214a"></script>
+<script src="js/tools/office.js?v=20261214a"></script>
+<script src="js/tools/guided.js?v=20261214a"></script>
+<script src="js/tools/forms.js?v=20261214a"></script>
+<script src="js/tools/smartsplit.js?v=20261214a"></script>
+<script src="js/tools/rename.js?v=20261214a"></script>
+<script src="js/tools/data.js?v=20261214a"></script>
+<script src="js/tools/dupes.js?v=20261214a"></script>
+<script src="js/tools/print.js?v=20261214a"></script>
+<script src="js/tools/reader.js?v=20261214a"></script>
+<script src="js/tools/inspect.js?v=20261214a"></script>
 
 <!-- app boot + hero demo + visitors -->
-<script src="js/ethics.js?v=20261020c"></script>
-<script src="js/app.js?v=20261020c"></script>
-<script src="js/hero-demo.js?v=20261020c"></script>
-<script src="js/visitors.js?v=20261020c"></script>
+<script src="js/ethics.js?v=20261214a"></script>
+<script src="js/app.js?v=20261214a"></script>
+<script src="js/ux/home.js?v=20261214a"></script>
+<script src="js/ux/pwa.js?v=20261214a"></script>
+<script src="js/hero-demo.js?v=20261214a"></script>
+<script src="js/visitors.js?v=20261214a"></script>
 </body>
 </html>
