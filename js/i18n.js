@@ -8,7 +8,7 @@ window.PaperLab = window.PaperLab || { tools: {} };
   const LANGS = [['en', 'English'], ['hi', 'हिन्दी'], ['te', 'తెలుగు'], ['ta', 'தமிழ்'], ['kn', 'ಕನ್ನಡ'], ['ml', 'മലയാളം'], ['mr', 'मराठी'],
     ['bn', 'বাংলা'], ['or', 'ଓଡ଼ିଆ'], ['pa', 'ਪੰਜਾਬੀ'], ['es', 'Español'], ['ru', 'Русский']];
   const codes = LANGS.map(l => l[0]);
-  const GROUP_ID = { 'Power tools': 'g_power', 'Pages': 'g_pages', 'Convert': 'g_convert', 'Security': 'g_security', 'Mark & inspect': 'g_mark' };
+  const GROUP_ID = { 'Power tools': 'g_power', 'Pages': 'g_pages', 'Convert': 'g_convert', 'Security': 'g_security', 'Mark & inspect': 'g_mark', 'Guided': 'g_guided', 'Forms & IDs': 'g_forms', 'Productivity': 'g_prod', 'Trust & safety': 'g_trust' };
   const STATUS = ['st_done', 'st_cancelling', 'st_cancelled', 'st_failed', 'st_done2', 'st_reading', 'st_building'];
 
   function pick() {
@@ -23,7 +23,11 @@ window.PaperLab = window.PaperLab || { tools: {} };
   const base = (document.currentScript && document.currentScript.src.replace(/js\/i18n\.js.*$/, '')) || '';
   // load dictionaries synchronously (parser-blocking) so every later script can call PL.t at build time
   document.write('<script src="' + base + 'js/i18n/en.js' + (v ? '?' + v : '') + '"><\/script>');
-  if (lang !== 'en') document.write('<script src="' + base + 'js/i18n/' + lang + '.js' + (v ? '?' + v : '') + '"><\/script>');
+  document.write('<script src="' + base + 'js/i18n/x-en.js' + (v ? '?' + v : '') + '"><\/script>');
+  if (lang !== 'en') {
+    document.write('<script src="' + base + 'js/i18n/' + lang + '.js' + (v ? '?' + v : '') + '"><\/script>');
+    document.write('<script src="' + base + 'js/i18n/x-' + lang + '.js' + (v ? '?' + v : '') + '"><\/script>');
+  }
   document.documentElement.setAttribute('lang', lang);
 
   const D = () => PL.i18nData || {};

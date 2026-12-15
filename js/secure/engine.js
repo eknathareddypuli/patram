@@ -6,7 +6,7 @@ window.PaperLab = window.PaperLab || { tools: {} };
 
 (function (PL) {
   const S = PL.secure = {};
-  const V = '?v=20261020c';
+  const V = '?v=20261214a';
   let factory = null, wasm = null;
 
   async function boot() {
@@ -62,6 +62,7 @@ window.PaperLab = window.PaperLab || { tools: {} };
     return { encrypted: true, needsPassword: !(r.output && r.output.length) };
   };
 
+  S.qpdf = qpdf; S.looksEncrypted = looksEncrypted;
   S.unlock = async function (bytes, o, ctx) {
     o = o || {}; ctx = ctx || {};
     PL.abortIf(ctx);

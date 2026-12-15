@@ -8,11 +8,11 @@
   const NS = 'patram.eknathalabs.com', KEY = 'visits';
   const PROVIDERS = [
     { name: 'abacus',
-      hit: 'https://abacus.jasoncameron.dev/hit/' + NS + '/' + KEY,
-      get: 'https://abacus.jasoncameron.dev/get/' + NS + '/' + KEY },
+      hit: k => 'https://abacus.jasoncameron.dev/hit/' + NS + '/' + k,
+      get: k => 'https://abacus.jasoncameron.dev/get/' + NS + '/' + k },
     { name: 'countapi',
-      hit: 'https://countapi.mileshilliard.com/api/v1/hit/' + NS.replace(/\./g, '_') + '_' + KEY,
-      get: 'https://countapi.mileshilliard.com/api/v1/get/' + NS.replace(/\./g, '_') + '_' + KEY }
+      hit: k => 'https://countapi.mileshilliard.com/api/v1/hit/' + NS.replace(/\./g, '_') + '_' + k,
+      get: k => 'https://countapi.mileshilliard.com/api/v1/get/' + NS.replace(/\./g, '_') + '_' + k }
   ];
   const S = {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -34,20 +34,12 @@
   }
   function setToday(n) {
     if (!todayEl) return;
+    if (n == null) { todayEl.hidden = true; return; }       // never show a made-up number
+    todayEl.hidden = false;
     todayEl.textContent = '+' + fmt(n) + ' ' + (window.PaperLab && PaperLab.t ? PaperLab.t('today') : 'today');
   }
-
-  // ── TODAY count (localStorage, once per day per browser) ──
-  const todayStr = new Date().toISOString().slice(0, 10);
-  if (S.get('pl-seen-date') && S.get('pl-seen-date') !== todayStr) S.set('pl-today-count', '0');
-  let todayCount = parseInt(S.get('pl-today-count') || '0', 10) || 0;
-  if (S.sget('pl-counted') !== '1') {
-    todayCount += 1;
-    S.set('pl-today-count', String(todayCount));
-    S.set('pl-seen-date', todayStr);
-    S.sset('pl-counted', '1');
-  }
-  setToday(todayCount || 1);
+  if (todayEl) todayEl.hidden = true;                       // hidden until a real site-wide daily count arrives
+  const todayKey = 'd-' + new Date().toISOString().slice(0, 10);   // one counter per UTC day, shared by every visitor
 
   // ── TOTAL count ──
   function readCount(d) {
@@ -65,23 +57,26 @@
       return n;
     } finally { clearTimeout(t); }
   }
-  async function total() {
-    const needHit = S.sget('pl-total-hit2') !== '1';
+  /* hit once per browser session, read otherwise; a missing counter (404) is read instead of failing */
+  async function count(key, flag) {
+    const needHit = S.sget(flag) !== '1';
     for (const p of PROVIDERS) {
       try {
         let n;
         if (needHit) {
-          try { n = await call(p.hit); S.sset('pl-total-hit2', '1'); }
+          try { n = await call(p.hit(key)); S.sset(flag, '1'); }
           catch (e) {
             if (e.status !== 404) throw e;
-            n = await call(p.get);                       // counter missing: read instead of failing
+            n = await call(p.get(key));
           }
-        } else n = await call(p.get);
+        } else n = await call(p.get(key));
         return n;
       } catch (e) { /* try next provider */ }
     }
     return null;
   }
+  const total = () => count(KEY, 'pl-total-hit2');
+  count(todayKey, 'pl-day-hit-' + todayKey).then(n => setToday(n == null ? null : n)).catch(() => setToday(null));
   const cached = Number(S.get('pl-total-cache2'));
   if (cached > 0) setTotal(cached);                       // show last known value immediately, then refresh
   total().then(n => {

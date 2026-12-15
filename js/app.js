@@ -10,20 +10,24 @@
 
   function openTool(tool) {
     const builder = PL.tools[tool.id];
+    PL.currentTool = tool.id;
     if (PL.cleanup) { try { PL.cleanup(); } catch (e) { /* ignore */ } }
     PL.busy = null; PL.cleanup = null;
     wsTitle.textContent = PL.tr(tool.t);
     wsIco.textContent = tool.ico;
     wsBody.innerHTML = '';
     if (PL.caution) wsBody.appendChild(PL.caution(tool.id));          // responsible-use notice, always on top
+    if (PL.learn) { const l = PL.learn(tool.id); if (l) wsBody.appendChild(l); }   // short "how it works" explainer
     ws.classList.add('open');
     document.body.classList.add('ws-open');             // stop the page behind the sheet from scrolling (mobile)
     ws.scrollTop = 0;
-    if (!pushed) { try { history.pushState({ pl: 1 }, ''); pushed = true; } catch (e) { /* ignore */ } }
+    if (!pushed) { try { history.pushState({ pl: 1 }, '', '#/' + tool.id); pushed = true; } catch (e) { /* ignore */ } }
+    else { try { history.replaceState({ pl: 1 }, '', '#/' + tool.id); } catch (e) { /* ignore */ } }
     if (typeof builder === 'function') {
       try { builder(wsBody); }
       catch (e) { wsBody.appendChild(PL.el('div', 'note', 'This tool failed to start: ' + (e && e.message || e))); console.error(e); }
     } else wsBody.appendChild(PL.el('div', 'note', 'This tool failed to load. Check that js/tools/' + tool.id + '.js is present.'));
+    if (PL.applyHandoff) PL.applyHandoff(wsBody);          // "Send to ▸" / smart drop passes files on to the new tool
   }
 
   /* returns false if the user chose to keep a running job alive */
@@ -37,6 +41,8 @@
     ws.classList.remove('open');
     document.body.classList.remove('ws-open');
     wsBody.innerHTML = '';
+    PL.currentTool = null;
+    if (/^#\//.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
   }
   /* History: opening a tool pushes ONE entry so the phone's Back button closes the tool instead of leaving the site.
      Closing with ✕ / Esc / tapping outside deliberately does NOT call history.back() — that navigation is asynchronous and
@@ -50,8 +56,15 @@
     pushed = false;                                     // the browser just consumed our entry
     if (!ws.classList.contains('open')) return;
     if (confirmStop()) reallyClose();
-    else { try { history.pushState({ pl: 1 }, ''); pushed = true; } catch (e) { /* ignore */ } }
+    else { try { history.pushState({ pl: 1 }, '', '#/' + (PL.currentTool || '')); pushed = true; } catch (e) { /* ignore */ } }
   });
+  /* deep links: #/compress opens that tool; edited by hand or followed from a bookmark */
+  function fromHash() {
+    const m = /^#\/([a-z0-9]+)$/.exec(location.hash || ''); if (!m) return;
+    const t = PL.registry.find(x => x.id === m[1] && !x.soon);
+    if (t && PL.currentTool !== t.id) openTool(t);
+  }
+  window.addEventListener('hashchange', fromHash);
 
   document.getElementById('wsClose').onclick = closeWs;
   ws.onclick = e => { if (e.target === ws) closeWs(); };
@@ -72,7 +85,7 @@
   if (primaryWrap && primaries.length) {
     const row = PL.el('div', 'primary-tools');
     primaries.forEach(tool => {
-      const c = PL.el('div', 'ptool');
+      const c = PL.el('div', 'ptool'); c.dataset.id = tool.id;
       c.innerHTML =
         '<span class="go">→</span>' +
         `<div class="pico">${tool.ico}</div>` +
@@ -95,7 +108,7 @@
       grid.appendChild(sec);
       return;
     }
-    const c = PL.el('div', 'card' + (item.soon ? ' soon' : ''));
+    const c = PL.el('div', 'card' + (item.soon ? ' soon' : '')); c.dataset.id = item.id;
     c.innerHTML =
       (item.soon ? '<span class="badge">soon</span>' : '<span class="arrow">→</span>') +
       `<div class="top"><span class="ico">${item.ico}</span><h3>${PL.tr(item.t)}</h3></div>` +
@@ -104,5 +117,6 @@
     (curGrid || grid).appendChild(c);
   });
   if (PL.initEthicsBar) PL.initEthicsBar();
+  PL.hashStart = fromHash;
   if (PL.i18nApply) PL.i18nApply(document.body);   // data-i18n elements that need the tool count
 })(window.PaperLab);
